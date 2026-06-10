@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AM Soft — Portail</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ── Design tokens ─────────────────────────────────────────────────────── */
+    :root {
+      --pk1:   #d63384;   /* deep rose — CTAs                */
+      --pk2:   #e9639e;   /* mid rose — accents              */
+      --pk3:   #f7b8d2;   /* pale petal — borders / hovers   */
+      --pk4:   #fdf0f5;   /* blush white — backgrounds       */
+      --pk5:   #fce8f1;   /* card bg tint                    */
+      --ink:   #1e0e17;   /* near-black text                 */
+      --muted: #7a5568;   /* secondary text                  */
+      --white: #ffffff;
+      --r:     14px;
+      --shadow: 0 20px 60px rgba(214,51,132,.13);
+      --trans: all .22s cubic-bezier(.4,0,.2,1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--pk4);
+      overflow: hidden;
+    }
+
+    /* ── LEFT PANEL — decorative ────────────────────────────────────────────── */
+    .panel-left {
+      background: linear-gradient(145deg, #d63384 0%, #b5206e 40%, #8a1155 100%);
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      padding: 60px 48px;
+      position: relative;
+      overflow: hidden;
+    }
+    .panel-left::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(circle 320px at 20% 20%, rgba(255,255,255,.08), transparent),
+        radial-gradient(circle 240px at 80% 80%, rgba(255,160,200,.12), transparent);
+    }
+    /* Floating circles */
+    .panel-left .c1, .panel-left .c2, .panel-left .c3 {
+      position: absolute; border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,.12);
+      animation: float 6s ease-in-out infinite;
+    }
+    .panel-left .c1 { width:320px;height:320px; top:-80px; left:-80px; animation-delay:0s; }
+    .panel-left .c2 { width:200px;height:200px; bottom:60px; right:-60px; animation-delay:2s; }
+    .panel-left .c3 { width:120px;height:120px; bottom:200px; left:40px; animation-delay:4s; }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-14px); }
+    }
+
+    .brand-block { position: relative; z-index: 2; text-align: center; }
+    .brand-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 58px; font-weight: 700;
+      color: var(--white); letter-spacing: -1px;
+      line-height: 1;
+      text-shadow: 0 4px 24px rgba(0,0,0,.2);
+    }
+    .brand-logo span { color: rgba(255,255,255,.55); font-weight: 400; }
+    .brand-sub {
+      margin-top: 14px;
+      font-size: 14px; font-weight: 400;
+      color: rgba(255,255,255,.7);
+      letter-spacing: 1.5px; text-transform: uppercase;
+    }
+    .brand-divider {
+      width: 48px; height: 2px;
+      background: rgba(255,255,255,.35);
+      margin: 22px auto;
+      border-radius: 2px;
+    }
+    .brand-desc {
+      font-size: 15px; color: rgba(255,255,255,.65);
+      max-width: 300px; line-height: 1.7;
+      font-weight: 300;
+    }
+
+    /* ── RIGHT PANEL — form ─────────────────────────────────────────────────── */
+    .panel-right {
+      display: flex; align-items: center; justify-content: center;
+      padding: 40px 32px;
+      overflow-y: auto;
+    }
+
+    .card {
+      width: 100%; max-width: 420px;
+      animation: cardIn .5s cubic-bezier(.22,.68,0,1.1) both;
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(28px) scale(.97); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* ── Section title ─────────────────────────────────────────────────────── */
+    .view-header { margin-bottom: 28px; }
+    .view-header h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 32px; font-weight: 700;
+      color: var(--ink); line-height: 1.15;
+    }
+    .view-header p {
+      margin-top: 6px;
+      font-size: 14px; color: var(--muted); font-weight: 400;
+    }
+
+    /* ── Flash alerts ──────────────────────────────────────────────────────── */
+    .alert {
+      border-radius: 11px; padding: 12px 16px;
+      font-size: 13.5px; margin-bottom: 22px;
+      font-weight: 500; display: flex; align-items: flex-start; gap: 10px;
+      line-height: 1.5;
+    }
+    .alert-icon { flex-shrink: 0; font-size: 16px; margin-top: 1px; }
+    .alert-danger  { background:#fde8ef; color:#a0143c; border: 1px solid #f9b8cc; }
+    .alert-success { background:#e7faf0; color:#1a6640; border: 1px solid #9de8be; }
+
+    /* ── Form ──────────────────────────────────────────────────────────────── */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .f-group { margin-bottom: 18px; }
+
+    .f-label {
+      display: block; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .9px;
+      color: var(--muted); margin-bottom: 7px;
+    }
+    .f-label .req { color: var(--pk1); margin-left: 2px; }
+
+    .f-input {
+      width: 100%; padding: 12px 16px;
+      border: 1.5px solid var(--pk3);
+      border-radius: var(--r);
+      font-family: 'Outfit', sans-serif;
+      font-size: 14.5px; color: var(--ink);
+      background: var(--white); outline: none;
+      transition: var(--trans);
+    }
+    .f-input:focus {
+      border-color: var(--pk1);
+      box-shadow: 0 0 0 4px rgba(214,51,132,.10);
+    }
+    .f-input::placeholder { color: #d4a8bc; }
+    .f-input.err { border-color: #e53935; background: #fff8f8; }
+
+    /* Phone field with prefix lock */
+    .phone-wrap { position: relative; }
+    .phone-prefix {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      font-size: 14.5px; font-weight: 600; color: var(--pk1);
+      pointer-events: none; user-select: none;
+    }
+    .phone-wrap .f-input { padding-left: 60px; }
+
+    /* Password strength */
+    .pwd-meter { height: 3px; background: var(--pk3); border-radius: 3px; margin-top: 8px; overflow:hidden; }
+    .pwd-meter-bar { height: 100%; border-radius: 3px; width: 0; transition: width .35s, background .35s; }
+
+    /* ── Buttons ───────────────────────────────────────────────────────────── */
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 13px 24px;
+      border: none; border-radius: var(--r);
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: var(--trans);
+      letter-spacing: .1px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--pk1) 0%, #b5206e 100%);
+      color: var(--white);
+      box-shadow: 0 4px 18px rgba(214,51,132,.32);
+    }
+    .btn-primary:hover  { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(214,51,132,.42); }
+    .btn-primary:active { transform: none; box-shadow: none; }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--muted);
+      border: 1.5px solid var(--pk3);
+      margin-top: 12px; font-size: 14px;
+    }
+    .btn-outline:hover { background: var(--pk4); color: var(--pk1); border-color: var(--pk2); }
+
+    .btn-admin {
+      background: linear-gradient(135deg, #1e0e17 0%, #3a1e2e 100%);
+      color: var(--white);
+      box-shadow: 0 4px 18px rgba(30,14,23,.25);
+    }
+    .btn-admin:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(30,14,23,.35); }
+
+    /* ── Divider ───────────────────────────────────────────────────────────── */
+    .divider {
+      display: flex; align-items: center; gap: 14px;
+      margin: 22px 0; color: var(--pk3); font-size: 12px;
+    }
+    .divider::before, .divider::after {
+      content:''; flex:1; height:1px; background:var(--pk3);
+    }
+
+    /* ── Links ─────────────────────────────────────────────────────────────── */
+    .link-row {
+      text-align: center; margin-top: 18px;
+      font-size: 13.5px; color: var(--muted);
+    }
+    .link-row a {
+      color: var(--pk1); text-decoration: none; font-weight: 600;
+    }
+    .link-row a:hover { text-decoration: underline; }
+
+    /* ── OTP ───────────────────────────────────────────────────────────────── */
+    .otp-hint {
+      text-align: center; font-size: 14px;
+      color: var(--muted); line-height: 1.65;
+      margin-bottom: 24px;
+    }
+    .otp-input-wrap { text-align: center; margin-bottom: 22px; }
+    .otp-input {
+      display: inline-block;
+      width: 170px; text-align: center;
+      font-size: 32px; letter-spacing: 12px; font-weight: 700;
+      color: var(--pk1); padding: 14px 8px;
+      border: 2px solid var(--pk3); border-radius: var(--r);
+      font-family: 'Outfit', sans-serif;
+      outline: none; transition: var(--trans);
+      background: var(--white);
+    }
+    .otp-input:focus { border-color: var(--pk1); box-shadow: 0 0 0 4px rgba(214,51,132,.10); }
+
+    /* ── View transitions ──────────────────────────────────────────────────── */
+    .view { display: none; }
+    .view.active { display: block; animation: fadeUp .3s ease both; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* ── Responsive ─────────────────────────────────────────────────────────── */
+    @media (max-width: 800px) {
+      body { grid-template-columns: 1fr; overflow: auto; }
+      .panel-left { display: none; }
+      .panel-right { min-height: 100vh; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════
+     LEFT DECORATIVE PANEL
+══════════════════════════════════════════════════════ -->
+<div class="panel-left">
+  <div class="c1"></div><div class="c2"></div><div class="c3"></div>
+
+  <div class="brand-block">
+    <div class="brand-logo">AM<span> Soft</span></div>
+    <div class="brand-divider"></div>
+    <div class="brand-sub">Portail Client</div>
+    <p class="brand-desc">
+      Gérez vos rendez-vous et réservations en toute simplicité, depuis un seul espace sécurisé.
+    </p>
+  </div>
+
+
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     RIGHT FORM PANEL
+══════════════════════════════════════════════════════ -->
+<div class="panel-right">
+<div class="card">
+
+  <!-- Flash messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category == 'danger' else 'success' }}">
+          <span class="alert-icon">{{ '⚠️' if category == 'danger' else '✅' }}</span>
+          <span>{{ message }}</span>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <!-- ════════════════════════════════════════════════
+       VIEW 1 : CONNEXION CLIENT
+  ════════════════════════════════════════════════ -->
+  <div id="view-login" class="view {% if current_view == 'login' %}active{% endif %}">
+    <div class="view-header">
+      <h2>Bienvenue 👋</h2>
+      <p>Connectez-vous à votre espace AM Soft</p>
+    </div>
+
+    <form method="POST" action="/login" novalidate>
+      <input type="hidden" name="action_type" value="client_login">
+
+      <div class="f-group">
+        <label class="f-label">E-mail ou téléphone <span class="req">*</span></label>
+        <input type="text" name="email" class="f-input"
+               required placeholder="email@exemple.com ou +212…" autocomplete="username">
+      </div>
+
+      <div class="f-group">
+        <label class="f-label">Mot de passe <span class="req">*</span></label>
+        <input type="password" name="password" class="f-input"
+               required placeholder="••••••••" autocomplete="current-password">
+      </div>
+
+      <button type="submit" class="btn btn-primary">
+        <span>Se connecter</span> <span>→</span>
+      </button>
+    </form>
+
+    <div class="link-row" style="margin-top:16px;">
+      <a href="#" onclick="show('forgot')">Mot de passe oublié ?</a>
+    </div>
+
+    <div class="divider">ou</div>
+
+    <button class="btn btn-outline" onclick="show('register')">
+      Créer un compte client
+    </button>
+
+    <div class="link-row" style="margin-top:20px;">
+      <a href="#" onclick="show('admin')" style="color:#b0a0a8;font-size:12px;font-weight:500;">
+        🔐 Espace Administration
+      </a>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════
+       VIEW 2 : INSCRIPTION CLIENT
+  ════════════════════════════════════════════════ -->
+  <div id="view-register" class="view {% if current_view == 'register' %}active{% endif %}">
+    <div class="view-header">
+      <h2>Créer un compte</h2>
+      <p>Rejoignez le portail AM Soft</p>
+    </div>
+
+    <form method="POST" action="/login" id="form-register" novalidate>
+      <input type="hidden" name="action_type" value="client_register">
+
+      <div class="form-row">
+        <div class="f-group">
+          <label class="f-label">Prénom</label>
+          <input type="text" name="firstname" class="f-input" placeholder="Prénom">
+        </div>
+        <div class="f-group">
+          <label class="f-label">Nom</label>
+          <input type="text" name="lastname" class="f-input" placeholder="Nom">
+        </div>
+      </div>
+
+      <div class="f-group">
+        <label class="f-label">E-mail <span class="req">*</span></label>
+        <input type="email" name="email" id="reg-email" class="f-input"
+               required placeholder="email@exemple.com" autocomplete="email">
+      </div>
+
+      <div class="f-group">
+        <label class="f-label">Téléphone <span class="req">*</span></label>
+        <div class="phone-wrap">
+          <span class="phone-prefix">+212</span>
+          <input type="text" name="phone" id="reg-phone" class="f-input"
+                 required placeholder="6 XX XX XX XX" autocomplete="tel">
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:5px;">
+          Format : +212 6XXXXXXXX
+        </div>
+      </div>
+
+      <div class="f-group">
+        <label class="f-label">Mot de passe <span class="req">*</span></label>
+        <input type="password" name="password" id="reg-pwd" class="f-input"
+               required placeholder="Minimum 6 caractères"
+               oninput="updateStrength(this.value)">
+        <div class="pwd-meter"><div class="pwd-meter-bar" id="pwd-bar"></div></div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" onclick="return validateRegister()">
+        <span>Créer mon compte</span> <span>→</span>
+      </button>
+    </form>
+
+    <div class="divider">déjà inscrit ?</div>
+    <button class="btn btn-outline" onclick="show('login')">← Retour à la connexion</button>
+  </div>
+
+  <!-- ════════════════════════════════════════════════
+       VIEW 3 : VÉRIFICATION OTP
+  ════════════════════════════════════════════════ -->
+  <div id="view-verify" class="view {% if current_view == 'verify_code' %}active{% endif %}">
+    <div class="view-header" style="text-align:center;">
+      <h2>Vérification 🔑</h2>
+      <p>Entrez le code reçu pour confirmer votre inscription</p>
+    </div>
+
+    <p class="otp-hint">
+      Un code à 4 chiffres a été généré.<br>
+      Saisissez-le ci-dessous pour activer votre compte.
+    </p>
+
+    <form method="POST" action="/login">
+      <input type="hidden" name="action_type" value="verify_otp">
+      <div class="otp-input-wrap">
+        <input class="otp-input" type="text" name="otp_code"
+               maxlength="4" required placeholder="0000"
+               autocomplete="one-time-code" inputmode="numeric">
+      </div>
+      <button class="btn btn-primary" style="max-width:240px;margin:0 auto;">
+        Confirmer ✓
+      </button>
+    </form>
+
+    <div class="link-row">
+      <a href="#" onclick="show('register')">← Recommencer l'inscription</a>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════
+       VIEW 4 : MOT DE PASSE OUBLIÉ
+  ════════════════════════════════════════════════ -->
+  <div id="view-forgot" class="view {% if current_view == 'forgot' %}active{% endif %}">
+    <div class="view-header">
+      <h2>Réinitialiser</h2>
+      <p>Créez un nouveau mot de passe pour votre compte</p>
+    </div>
+
+    <form method="POST" action="/login" novalidate>
+      <input type="hidden" name="action_type" value="forgot_password">
+
+      <div class="f-group">
+        <label class="f-label">E-mail ou téléphone <span class="req">*</span></label>
+        <input type="text" name="reset_ident" class="f-input"
+               required placeholder="email@exemple.com ou +212…">
+      </div>
+
+      <div class="f-group">
+        <label class="f-label">Nouveau mot de passe <span class="req">*</span></label>
+        <input type="password" name="new_password" class="f-input"
+               required placeholder="Minimum 6 caractères">
+      </div>
+
+      <div class="f-group">
+        <label class="f-label">Confirmer le mot de passe <span class="req">*</span></label>
+        <input type="password" name="confirm_password" class="f-input"
+               required placeholder="Répétez le mot de passe">
+      </div>
+
+      <button type="submit" class="btn btn-primary">
+        <span>Réinitialiser</span> <span>→</span>
+      </button>
+    </form>
+
+    <div class="divider"></div>
+    <button class="btn btn-outline" onclick="show('login')">← Retour à la connexion</button>
+  </div>
+
+  <!-- ════════════════════════════════════════════════
+       VIEW 5 : CONNEXION ADMIN
+  ════════════════════════════════════════════════ -->
+  <div id="view-admin" class="view {% if current_view == 'admin' %}active{% endif %}">
+    <div class="view-header">
+      <h2>Administration 🔐</h2>
+      <p>Accès réservé à l'équipe AM Soft</p>
+    </div>
+
+    <form method="POST" action="/login">
+      <input type="hidden" name="action_type" value="admin_login">
+
+      <div class="f-group">
+        <label class="f-label">Identifiant</label>
+        <input type="text" name="admin_user" class="f-input"
+               required placeholder="admin" autocomplete="off">
+      </div>
+
+      <div class="f-group">
+        <label class="f-label">Mot de passe</label>
+        <input type="password" name="admin_password" class="f-input"
+               required placeholder="••••••••">
+      </div>
+
+      <button type="submit" class="btn btn-admin">
+        <span>Connexion Admin</span> <span>→</span>
+      </button>
+    </form>
+
+    <div class="divider"></div>
+    <button class="btn btn-outline" onclick="show('login')">← Retour au portail client</button>
+  </div>
+
+</div><!-- /card -->
+</div><!-- /panel-right -->
+
+<script>
+  /* ── Vue switching ──────────────────────────────────────────────────────── */
+  const VIEWS = {
+    login: 'view-login', register: 'view-register',
+    verify_code: 'view-verify', forgot: 'view-forgot', admin: 'view-admin'
+  };
+
+  function show(name) {
+    Object.values(VIEWS).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('active');
+    });
+    const el = document.getElementById(VIEWS[name]);
+    if (el) el.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ── Phone field — force +212 prefix ───────────────────────────────────── */
+  const phoneInput = document.getElementById('reg-phone');
+  if (phoneInput) {
+    // Pre-fill hidden +212 (shown by the overlay prefix)
+    phoneInput.value = '';
+
+    phoneInput.addEventListener('input', function () {
+      // Strip any accidentally typed prefix
+      let v = this.value.replace(/^\+?2?1?2?/, '').replace(/\D/g, '');
+      this.value = v;
+    });
+    phoneInput.addEventListener('focus', function () {
+      if (!this.value) this.placeholder = '6 XX XX XX XX';
+    });
+  }
+
+  /* ── Registration validation ────────────────────────────────────────────── */
+  function validateRegister() {
+    const email = document.getElementById('reg-email');
+    const phone = document.getElementById('reg-phone');
+    const pwd   = document.getElementById('reg-pwd');
+
+    [email, phone, pwd].forEach(f => f.classList.remove('err'));
+    let ok = true;
+
+    if (!email.value.trim()) {
+      email.classList.add('err'); email.focus(); ok = false;
+    }
+    if (!phone.value.trim()) {
+      phone.classList.add('err'); if (ok) phone.focus(); ok = false;
+    }
+    if (!pwd.value.trim() || pwd.value.length < 6) {
+      pwd.classList.add('err'); if (ok) pwd.focus(); ok = false;
+    }
+
+    if (!ok) {
+      const first = document.querySelector('.err');
+      if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return false;
+    }
+
+    // Inject +212 prefix into the phone value before submit
+    phone.value = '+212' + phone.value.replace(/^\+?2?1?2?/, '');
+    return true;
+  }
+
+  /* ── Password strength meter ────────────────────────────────────────────── */
+  function updateStrength(val) {
+    const bar = document.getElementById('pwd-bar');
+    let score = 0;
+    if (val.length >= 6)           score++;
+    if (val.length >= 10)          score++;
+    if (/[A-Z]/.test(val))         score++;
+    if (/[0-9]/.test(val))         score++;
+    if (/[^A-Za-z0-9]/.test(val))  score++;
+    bar.style.width      = (score / 5 * 100) + '%';
+    bar.style.background = score <= 1 ? '#e24c8f' : score <= 3 ? '#ff9800' : '#22c55e';
+  }
+</script>
+</body>
+</html>
